@@ -22,6 +22,7 @@ export class GameEngine {
         this.lossHistory = [];
         this.riskCounts = new Map();
         this.highScore = 0;
+        this.serverRecords = uiHooks.serverRecords === true;
         this.hearts = 5;
         this.maxHearts = 5;
 
@@ -60,7 +61,7 @@ export class GameEngine {
 
         // بارگذاری رکورد قبلی
         try {
-            this.highScore = Math.max(0, Number(localStorage.getItem('health_battle_lifespan_record_v2')) || 0);
+            if (!this.serverRecords) this.highScore = Math.max(0, Number(localStorage.getItem('health_battle_lifespan_record_v2')) || 0);
         } catch (e) {}
 
         this.initCanvas();
@@ -379,11 +380,6 @@ export class GameEngine {
         this.particles.addFloatingText(food.x, food.y, '+۱ سال', '#81c784', 24);
         this.ui.updateScore(this.score);
         this.ui.showHealthTip(food.data);
-        if (this.score > this.highScore) {
-            this.highScore = this.score;
-            try { localStorage.setItem('health_battle_lifespan_record_v2', String(this.highScore)); } catch (e) {}
-            this.ui.updateHighScore(this.highScore);
-        }
     }
 
     handleUnhealthyCut(food, sliceAngle, swipeVector) {
@@ -615,6 +611,14 @@ export class GameEngine {
         }
     }
 
+    setHighScore(score) {
+        this.highScore = Number.isSafeInteger(score) && score >= 0 ? score : 0;
+        if (!this.serverRecords) {
+            try { localStorage.setItem('health_battle_lifespan_record_v2', String(this.highScore)); } catch (e) {}
+        }
+        this.ui.updateHighScore(this.highScore);
+    }
+
     triggerGameOver() {
         if (this.state === 'GAMEOVER') return;
         this.state = 'GAMEOVER';
@@ -624,17 +628,13 @@ export class GameEngine {
         this.isPointerDown = false;
         this.lastPointer = null;
         this.bladeTrail = [];
-        if (this.score > this.highScore) {
-            this.highScore = this.score;
-            try { localStorage.setItem('health_battle_lifespan_record_v2', String(this.highScore)); } catch (e) {}
-            this.ui.updateHighScore(this.highScore);
-        }
+        if (!this.serverRecords && this.score > this.highScore) this.setHighScore(this.score);
         sounds.playGameOver();
         sounds.playHeartShatter();
         this.ui.onGameOver({
             score: this.score,
             highScore: this.highScore,
-            isNewRecord: this.highScore > this.recordAtStart,
+            isNewRecord: !this.serverRecords && this.score > this.recordAtStart,
             healthyCuts: this.healthyCuts,
             bonusYears: this.bonusYears,
             lossHistory: this.lossHistory.slice(),

@@ -3,6 +3,7 @@
 
 export const api = {
     currentUser: null,
+    scoreRequestId: 0,
 
     // دریافت اطلاعات کاربر فعلی از کوکی
     async fetchCurrentUser() {
@@ -46,6 +47,8 @@ export const api = {
     // ثبت امتیاز پایان بازی
     async submitScore({ score, healthy_cuts, bonus_years }) {
         if (typeof fetch === 'undefined') return null;
+        const player = this.currentUser;
+        const requestId = ++this.scoreRequestId;
         try {
             const res = await fetch('/api/score', {
                 method: 'POST',
@@ -54,7 +57,7 @@ export const api = {
                 body: JSON.stringify({ score, healthy_cuts, bonus_years })
             });
             const data = await res.json();
-            if (data.success) {
+            if (res.ok && data.success && requestId === this.scoreRequestId && this.currentUser === player) {
                 if (this.currentUser) {
                     this.currentUser.best_score = data.best_score;
                     this.currentUser.rank_category = data.rank_category;

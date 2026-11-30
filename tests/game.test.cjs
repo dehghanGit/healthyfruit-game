@@ -77,7 +77,7 @@ assert.equal(game.healthyCuts, 0);
 assert.equal(game.bonusYears, 0);
 assert.equal(game.lossHistory.length, 0);
 assert.equal(game.riskCounts.size, 0);
-assert.equal(game.highScore, 30);
+assert.equal(game.highScore, 22, 'best record uses the completed score after penalties, not the mid-round peak');
 
 // Strict timing uses a monotonic clock and is checked at the cut itself, so a
 // delayed animation frame cannot keep an expired chain alive.
