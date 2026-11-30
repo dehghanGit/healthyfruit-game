@@ -30,6 +30,7 @@ jobs:
       - run: node scripts/build.cjs
       - run: node tests/ui.test.cjs
       - run: node tests/game.test.cjs
+      - run: node tests/records.test.cjs
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

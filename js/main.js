@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const gameOverDialog = document.getElementById('gameOverDialog');
     const deathDialog = document.getElementById('deathDialog');
     let gameOverDelay = null;
+    let resultVersion = 0;
     const guideDialog = document.getElementById('guideDialog');
     const registerDialog = document.getElementById('registerDialog');
     const leaderboardDialog = document.getElementById('leaderboardDialog');
@@ -148,6 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // بروزرسانی نشان پروفایل کاربر در صفحه شروع
     function updateProfileBadge(user) {
+        if (game.serverRecords) game.setHighScore(user ? user.best_score : 0);
         if (!playerProfileCard) return;
         if (user) {
             playerProfileCard.hidden = false;
@@ -561,6 +563,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // تعریف اتصالات موتور بازی به رابط کاربری
     const uiHooks = {
+        serverRecords: typeof fetch === 'function' && window.location?.protocol !== 'file:',
         updateScore: (score) => {
             scoreVal.textContent = toPersianDigits(score);
         },
@@ -580,6 +583,7 @@ document.addEventListener('DOMContentLoaded', () => {
             openRegisterModal(onSuccess, onCancel);
         },
         onGameStart: () => {
+            resultVersion++;
             clearTimeout(gameOverDelay);
             if (deathDialog.open) deathDialog.close();
             startScreen.classList.add('hidden');
@@ -596,6 +600,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (pauseDialog.open) pauseDialog.close();
         },
         onGameOver: ({ score, highScore, healthyCuts, bonusYears, lossHistory, baseYears, isNewRecord }) => {
+            const version = ++resultVersion;
+            const player = api.currentUser;
             finalScoreVal.textContent = toPersianDigits(score);
             finalHighScoreVal.textContent = `${toPersianDigits(highScore)} سال`;
             document.getElementById('lifeSummary').textContent = healthyCuts > 0
@@ -633,9 +639,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (anonUpgradeBox) anonUpgradeBox.hidden = true;
 
             // ارسال امتیاز به سرور پایتون برای ذخیره در دیتابیس و محاسبه رتبه
-            if (typeof api !== 'undefined' && typeof api.submitScore === 'function') {
+            const saveStatus = document.getElementById('scoreSaveStatus');
+            saveStatus.hidden = !game.serverRecords;
+            if (game.serverRecords) {
+                saveStatus.textContent = 'در حال تأیید امتیاز در سرور…';
                 api.submitScore({ score, healthy_cuts: healthyCuts, bonus_years: bonusYears }).then(result => {
+                    if (api.currentUser !== player) return;
                     if (result && result.success) {
+                        game.setHighScore(result.best_score);
+                        if (version !== resultVersion) return;
+                        finalHighScoreVal.textContent = `${toPersianDigits(game.highScore)} سال`;
+                        document.getElementById('newRecordBadge').hidden = !result.is_new_record;
+                        saveStatus.textContent = 'امتیاز در سرور ثبت شد.';
                         if (gameOverRankBox && gameOverRankDesc) {
                             if (result.rank_category) {
                                 gameOverRankDesc.textContent = `رتبه ${toPersianDigits(result.rank_category)} در مقطع تحصیلی (رکورد: ${toPersianDigits(result.best_score)} سال)`;
@@ -645,8 +660,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (anonUpgradeBox && (!api.currentUser || api.currentUser.is_anonymous)) {
                             anonUpgradeBox.hidden = false;
                         }
+                    } else if (version === resultVersion) {
+                        saveStatus.textContent = 'ثبت امتیاز این بازی در سرور تأیید نشد؛ رکورد نمایش‌داده‌شده آخرین رکورد تأییدشده است.';
                     }
-                }).catch(() => {});
+                }).catch(() => {
+                    if (version === resultVersion && api.currentUser === player) saveStatus.textContent = 'ثبت امتیاز این بازی در سرور تأیید نشد؛ اتصال اینترنت را بررسی کنید.';
+                });
             }
 
             clearTimeout(gameOverDelay);
@@ -674,11 +693,6 @@ document.addEventListener('DOMContentLoaded', () => {
     api.fetchCurrentUser().then(user => {
         if (user) {
             updateProfileBadge(user);
-            if (user.best_score && user.best_score > game.highScore) {
-                game.highScore = user.best_score;
-                highScoreVal.textContent = toPersianDigits(game.highScore);
-                document.getElementById('startHighScoreVal').textContent = toPersianDigits(game.highScore);
-            }
         }
     }).catch(() => {});
 
