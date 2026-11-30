@@ -32,10 +32,10 @@ class Element {
     getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100 }; }
 }
 
-function harness({ legacy = 161, protocol = 'https:' } = {}) {
+function harness({ legacy = 161, protocol = 'https:', playerData = {} } = {}) {
     const elements = new Map([...html.matchAll(/id="([^"]+)"/g)].map(match => [match[1], new Element()]));
     const storage = new Map([['health_battle_lifespan_record_v2', String(legacy)]]);
-    const player = { id: 1, name: 'Player', category: 'other', category_fa: 'سایر', best_score: 141, is_anonymous: false };
+    const player = { id: 1, name: 'Player', category: 'other', category_fa: 'سایر', best_score: 141, is_anonymous: false, ...playerData };
     let ready;
     const env = {
         document: {
@@ -127,6 +127,25 @@ function harness({ legacy = 161, protocol = 'https:' } = {}) {
     replies[2](response({ success: true, best_score: 210 }));
     assert.equal(await oldAccountRequest, null);
     assert.equal(api.currentUser.best_score, 0, 'late responses cannot update a different player');
+
+    const returning = harness({ playerData: {
+        category: 'elementary', category_fa: 'انتخاب دوره تحصیلی', requires_group_selection: true, school: 'School', grade_class: '6'
+    } });
+    await flush();
+    assert.equal(returning.el('registerDialog').open, true, 'legacy players are prompted once to choose a new group');
+    assert.equal(returning.el('regCategory').value, '', 'the new grade group must not be guessed');
+    assert.equal(returning.env.game.highScore, 141);
+    await returning.el('btnStartGameDirect').fire('click');
+    assert.equal(returning.env.game.state, 'START', 'a legacy player must choose their group before starting');
+    await returning.el('btnSubmitRegister').fire('click');
+    assert.match(returning.el('registerError').textContent, /دوره تحصیلی/);
+    returning.env.fetch = async () => response({ success: true, player: {
+        ...returning.player, category: 'primary_second', category_fa: 'دوره دوم ابتدایی', requires_group_selection: false
+    } });
+    returning.el('regCategory').value = 'primary_second';
+    await returning.el('btnSubmitRegister').fire('click');
+    assert.equal(returning.env.game.state, 'PLAYING');
+    assert.equal(returning.env.game.highScore, 141, 'group confirmation preserves the server record');
 
     const local = harness({ legacy: 0, protocol: 'file:' });
     await flush();

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>نبرد سلامت | Health Battle</title>
     <meta name="description" content="بازی نبرد سلامت - شبیه به فروت نینجا با غذاهای سالم و پرهیز از فست‌فود و سکته قلبی">
-    <link rel="stylesheet" href="css/style.css?v=all-changes-20261130">
+    <link rel="stylesheet" href="css/style.css?v=primary-groups-20261130">
     <link rel="icon" type="image/png" href="assets/images/apple.png">
 </head>
 <body>
@@ -61,11 +61,11 @@
             </div>
         </div>
 
-        <section class="start-rules-card" aria-label="قوانین بازی">
+        <section class="start-rules-card" aria-label="روش بازی">
             <span class="rules-icon" aria-hidden="true">❤️‍🔥</span>
             <p class="rules-text">
-                شروع با <strong>۱۰ سال و ۵ قلب</strong>؛ هر غذای سالم <strong>+۱ سال</strong> و هر غذای ناسالم <strong>−۲ سال و یک قلب</strong>.<br>
-                با برش پیوستهٔ ۳ یا چند غذای سالم در یک حرکت، <strong>امتیاز کمبو</strong> می‌گیری!
+                انگشتت را روی غذاهای سالم بکش و از ناسالم‌ها دوری کن.<br>
+                چند برش سریع در یک حرکت، <strong>کمبو</strong> می‌سازد!
             </p>
         </section>
 
@@ -193,21 +193,20 @@
                 <div class="form-group">
                     <label class="form-label">دوره تحصیلی:</label>
                     <div class="category-buttons-group" role="radiogroup" aria-label="انتخاب دوره تحصیلی">
-                        <button type="button" class="stage-btn active" data-cat="elementary">ابتدایی</button>
-                        <button type="button" class="stage-btn" data-cat="middle">متوسط 1</button>
-                        <button type="button" class="stage-btn" data-cat="high">متوسطه دو</button>
+                        <button type="button" class="stage-btn active" data-cat="primary_first">دوره اول ابتدایی</button>
+                        <button type="button" class="stage-btn" data-cat="primary_second">دوره دوم ابتدایی</button>
                         <button type="button" class="stage-btn" data-cat="other">سایر</button>
                     </div>
-                    <input type="hidden" id="regCategory" value="elementary">
+                    <input type="hidden" id="regCategory" value="primary_first">
                 </div>
 
                 <div class="form-group" id="groupSchool">
                     <label for="regSchool" class="form-label">نام مدرسه:</label>
-                    <input type="text" id="regSchool" class="form-input" placeholder="مثلاً: دبستان یا دبیرستان شهید فهمیده">
+                    <input type="text" id="regSchool" class="form-input" placeholder="مثلاً: دبستان شهید فهمیده">
                 </div>
 
                 <div class="form-group" id="groupClass">
-                    <label for="regClass" class="form-label">کلاس / پایه (فقط برای ابتدایی):</label>
+                    <label for="regClass" class="form-label">کلاس / پایه:</label>
                     <input type="text" id="regClass" class="form-input" placeholder="مثلاً: ششم ۲ یا پنجم الف">
                 </div>
 
@@ -290,6 +289,6 @@
     <p class="game-note">سال‌ها و بیماری‌ها نمادهای آموزشی بازی‌اند؛ پیش‌بینی عمر یا تشخیص پزشکی نیستند. <a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet" target="_blank" rel="noopener noreferrer">درباره تغذیه سالم</a></p>
 
     <!-- اسکریپت اصلی بازی نبرد سلامت (اجرای آسان بدون نیاز به سرور) -->
-    <script src="js/game-app.js?v=all-changes-20261130"></script>
+    <script src="js/game-app.js?v=primary-groups-20261130"></script>
 </body>
 </html>

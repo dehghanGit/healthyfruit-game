@@ -151,7 +151,7 @@ class BackendHardeningTest(unittest.TestCase):
         self.client.post('/api/score', json={'score': 10})
         self.assertEqual(self.client.get('/api/leaderboard?category=other').status_code, 401)
         clients = {}
-        for category in ['elementary', 'middle', 'high', 'other']:
+        for category in ['primary_first', 'primary_second', 'other']:
             client = self.app.test_client()
             result = client.post('/api/register', json={
                 'name': category, 'category': category, 'school': 'School', 'grade_class': '6'
@@ -180,6 +180,44 @@ class BackendHardeningTest(unittest.TestCase):
         board = zero.get('/api/leaderboard').get_json()
         self.assertEqual(board['total_players'], 1)
         self.assertIsNone(board['user_rank']['rank'])
+
+    def test_legacy_players_reselect_group_without_losing_records(self):
+        categories = [('elementary', 'primary_first'), ('middle', 'primary_second'), ('high', 'other')]
+        with server.get_db() as conn:
+            for old, new in categories:
+                cursor = conn.execute("INSERT INTO players(token, name, category, school, grade_class, best_score, games_count) VALUES (?, ?, ?, 'School', '6', 141, 1)", (old, old, old))
+                conn.execute('INSERT INTO game_records(player_id, score) VALUES (?, 141)', (cursor.lastrowid,))
+        self.login()
+        self.assertEqual(self.client.get('/api/admin/stats').get_json()['category_counts']['unassigned'], 3)
+        for old, new in categories:
+            client = self.app.test_client()
+            client.set_cookie('player_token', old)
+            previous = client.get('/api/me').get_json()['player']
+            self.assertTrue(previous['requires_group_selection'])
+            self.assertEqual(previous['best_score'], 141)
+            self.assertEqual(client.get('/api/leaderboard').status_code, 401)
+            updated = client.post('/api/register', json={
+                'name': old, 'category': new, 'school': 'School', 'grade_class': '3' if new == 'primary_first' else '6'
+            }).get_json()['player']
+            self.assertEqual(updated['id'], previous['id'])
+            self.assertEqual(updated['best_score'], 141)
+            self.assertEqual(updated['games_count'], 1)
+            self.assertEqual(updated['category'], new)
+            self.assertFalse(updated['requires_group_selection'])
+            self.assertEqual(client.get('/api/leaderboard').get_json()['category'], new)
+        with server.get_db() as conn:
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM game_records WHERE score = 141').fetchone()[0], 3)
+        for old, new in categories:
+            self.assertEqual(self.app.test_client().post('/api/register', json={
+                'name': 'New player', 'category': old, 'school': 'School', 'grade_class': '3'
+            }).status_code, 400)
+
+    def test_both_primary_groups_require_school_and_class(self):
+        for category in ['primary_first', 'primary_second']:
+            for missing in ['school', 'grade_class']:
+                payload = {'name': 'Player', 'category': category, 'school': 'School', 'grade_class': '3'}
+                payload.pop(missing)
+                self.assertEqual(self.app.test_client().post('/api/register', json=payload).status_code, 400)
 
     def test_admin_auth_expiry_logout_and_rate_limit(self):
         self.assertEqual(self.client.get('/api/admin/players').status_code, 401)

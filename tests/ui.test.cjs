@@ -32,7 +32,7 @@ class Element {
 }
 const elements = new Map([...html.matchAll(/id="([^"]+)"/g)].map(m => [m[1], new Element()]));
 for (const id of ['btnBannerRegister', 'btnBannerUpgrade']) elements.set(id, new Element());
-const stageButtons = ['elementary', 'middle', 'high', 'other'].map(category => {
+const stageButtons = ['primary_first', 'primary_second', 'other'].map(category => {
     const button = new Element();
     button['data-cat'] = category;
     return button;
@@ -127,7 +127,7 @@ console.log('Passed: settings, warning heading, instant freeze, exact 2-second d
     await Promise.resolve();
     el('regSchool').value = 'Previously entered school';
     el('regClass').value = '6';
-    await stageButtons[3].fire('click');
+    await stageButtons[2].fire('click');
     assert.equal(el('groupSchool').hidden, true);
     assert.equal(el('groupClass').hidden, true);
     assert.equal(el('regSchool').disabled, true);
@@ -151,7 +151,14 @@ console.log('Passed: settings, warning heading, instant freeze, exact 2-second d
     assert.equal(el('regClass').disabled, false);
     await stageButtons[1].fire('click');
     assert.equal(el('groupSchool').hidden, false);
-    assert.equal(el('groupClass').hidden, true);
+    assert.equal(el('groupClass').hidden, false);
+    assert.equal(stageButtons.length, 3);
+    assert.deepEqual([...html.matchAll(/class="stage-btn[^"]*" data-cat="([^"]+)"/g)].map(match => match[1]), ['primary_first', 'primary_second', 'other']);
+    const startDescription = html.match(/<p class="rules-text">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, '').trim();
+    assert.ok(startDescription.length < 160);
+    assert.match(startDescription, /انگشتت/);
+    assert.doesNotMatch(startDescription, /۱۰ سال|قلب|میلی‌ثانیه/);
+    for (const label of ['دوره اول ابتدایی', 'دوره دوم ابتدایی', 'سایر']) assert.ok(html.includes(label));
     assert.doesNotMatch(html, /class="tab-btn/);
     let requests = 0;
     env.classes.api.currentUser = null;

@@ -95,17 +95,17 @@ class HealthBattleBackendTest(unittest.TestCase):
         # Register an elementary student
         payload = {
             "name": "علی رضایی",
-            "category": "elementary",
+            "category": "primary_first",
             "school": "دبستان پیام دانش",
-            "grade_class": "ششم ۲"
+            "grade_class": "سوم ۲"
         }
         status, data, headers = self.make_request("/api/register", method="POST", data=payload)
         self.assertEqual(status, 200)
         self.assertTrue(data.get("success"))
         self.assertEqual(data["player"]["name"], "علی رضایی")
-        self.assertEqual(data["player"]["category"], "elementary")
+        self.assertEqual(data["player"]["category"], "primary_first")
         self.assertEqual(data["player"]["school"], "دبستان پیام دانش")
-        self.assertEqual(data["player"]["grade_class"], "ششم ۲")
+        self.assertEqual(data["player"]["grade_class"], "سوم ۲")
 
         # Verify 30-day cookie was set
         cookies = {c.name: c.value for c in self.cj}
@@ -139,8 +139,9 @@ class HealthBattleBackendTest(unittest.TestCase):
 
         reg_data = json.dumps({
             "name": "سارا محمدی",
-            "category": "middle",
-            "school": "دبیرستان نمونه بهشتی"
+            "category": "primary_second",
+            "school": "دبستان نمونه بهشتی",
+            "grade_class": "ششم"
         }).encode("utf-8")
         req = urllib.request.Request(f"http://127.0.0.1:{self.port}/api/register", data=reg_data, headers={"Content-Type": "application/json"}, method="POST")
         with opener2.open(req) as resp:
@@ -153,16 +154,16 @@ class HealthBattleBackendTest(unittest.TestCase):
             pass
 
         # Query elementary leaderboard -> Ali should be #1 with 45
-        status, elem_board, _ = self.make_request("/api/leaderboard?category=elementary")
+        status, elem_board, _ = self.make_request("/api/leaderboard?category=primary_first")
         self.assertEqual(status, 200)
         self.assertEqual(len(elem_board["top_players"]), 1)
         self.assertEqual(elem_board["top_players"][0]["name"], "علی رضایی")
 
         # Query middle leaderboard -> Sara should be #1 with 50
-        status, denied, _ = self.make_request("/api/leaderboard?category=middle")
+        status, denied, _ = self.make_request("/api/leaderboard?category=primary_second")
         self.assertEqual(status, 403)
         self.assertNotIn('top_players', denied)
-        status, mid_board, _ = self.make_request("/api/leaderboard?category=middle", opener=opener2)
+        status, mid_board, _ = self.make_request("/api/leaderboard?category=primary_second", opener=opener2)
         self.assertEqual(status, 200)
         self.assertEqual(len(mid_board["top_players"]), 1)
         self.assertEqual(mid_board["top_players"][0]["name"], "سارا محمدی")

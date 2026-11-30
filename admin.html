@@ -382,9 +382,9 @@
             transition: width 0.6s ease;
         }
 
-        .fill-elementary { background: #00e676; }
-        .fill-middle { background: #00b0ff; }
-        .fill-high { background: #ffca28; }
+        .fill-primary_first { background: #00e676; }
+        .fill-primary_second { background: #00b0ff; }
+        .fill-unassigned { background: #ffca28; }
         .fill-other { background: #ab47bc; }
         .fill-anon { background: #78909c; }
 
@@ -499,9 +499,9 @@
             font-weight: 700;
         }
 
-        .cat-elementary { background: rgba(0, 230, 118, 0.15); color: #00e676; border: 1px solid rgba(0, 230, 118, 0.3); }
-        .cat-middle { background: rgba(0, 176, 255, 0.15); color: #00b0ff; border: 1px solid rgba(0, 176, 255, 0.3); }
-        .cat-high { background: rgba(255, 202, 40, 0.15); color: #ffca28; border: 1px solid rgba(255, 202, 40, 0.3); }
+        .cat-primary_first { background: rgba(0, 230, 118, 0.15); color: #00e676; border: 1px solid rgba(0, 230, 118, 0.3); }
+        .cat-primary_second { background: rgba(0, 176, 255, 0.15); color: #00b0ff; border: 1px solid rgba(0, 176, 255, 0.3); }
+        .cat-unassigned { background: rgba(255, 202, 40, 0.15); color: #ffca28; border: 1px solid rgba(255, 202, 40, 0.3); }
         .cat-other { background: rgba(171, 71, 188, 0.15); color: #ce93d8; border: 1px solid rgba(171, 71, 188, 0.3); }
         .cat-anonymous { background: rgba(120, 144, 156, 0.15); color: #b0bec5; border: 1px solid rgba(120, 144, 156, 0.3); }
 
@@ -782,31 +782,31 @@
                         
                         <div class="stage-bar-item">
                             <div class="stage-bar-header">
-                                <span>ابتدایی</span>
+                                <span>دوره اول ابتدایی</span>
                                 <strong id="cntElementary">۰ نفر (۰٪)</strong>
                             </div>
                             <div class="stage-bar-track">
-                                <div id="barElementary" class="stage-bar-fill fill-elementary" style="width: 0%;"></div>
+                                <div id="barElementary" class="stage-bar-fill fill-primary_first" style="width: 0%;"></div>
                             </div>
                         </div>
 
                         <div class="stage-bar-item">
                             <div class="stage-bar-header">
-                                <span>متوسطه اول</span>
+                                <span>دوره دوم ابتدایی</span>
                                 <strong id="cntMiddle">۰ نفر (۰٪)</strong>
                             </div>
                             <div class="stage-bar-track">
-                                <div id="barMiddle" class="stage-bar-fill fill-middle" style="width: 0%;"></div>
+                                <div id="barMiddle" class="stage-bar-fill fill-primary_second" style="width: 0%;"></div>
                             </div>
                         </div>
 
                         <div class="stage-bar-item">
                             <div class="stage-bar-header">
-                                <span>متوسطه دوم</span>
+                                <span>نیاز به انتخاب دوره</span>
                                 <strong id="cntHigh">۰ نفر (۰٪)</strong>
                             </div>
                             <div class="stage-bar-track">
-                                <div id="barHigh" class="stage-bar-fill fill-high" style="width: 0%;"></div>
+                                <div id="barHigh" class="stage-bar-fill fill-unassigned" style="width: 0%;"></div>
                             </div>
                         </div>
 
@@ -853,9 +853,8 @@
 
                         <select id="filterCategory" class="form-select" style="width: auto;">
                             <option value="all">همه دوره‌ها</option>
-                            <option value="elementary">ابتدایی</option>
-                            <option value="middle">متوسطه اول</option>
-                            <option value="high">متوسطه دوم</option>
+                            <option value="primary_first">دوره اول ابتدایی</option>
+                            <option value="primary_second">دوره دوم ابتدایی</option>
                             <option value="other">سایر</option>
                             <option value="anonymous">ناشناس</option>
                         </select>
@@ -918,9 +917,8 @@
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <select id="liveCategorySelect" class="form-select" style="width: auto; font-size: 13px;">
                                 <option value="all">همه رده‌ها</option>
-                                <option value="elementary">ابتدایی</option>
-                                <option value="middle">متوسطه اول</option>
-                                <option value="high">متوسطه دوم</option>
+                                <option value="primary_first">دوره اول ابتدایی</option>
+                                <option value="primary_second">دوره دوم ابتدایی</option>
                                 <option value="other">سایر</option>
                             </select>
 
@@ -955,9 +953,8 @@
                 <div class="form-group">
                     <label class="form-label" for="editCategory">دوره تحصیلی:</label>
                     <select id="editCategory" class="form-select">
-                        <option value="elementary">ابتدایی</option>
-                        <option value="middle">متوسطه اول</option>
-                        <option value="high">متوسطه دوم</option>
+                        <option value="primary_first">دوره اول ابتدایی</option>
+                        <option value="primary_second">دوره دوم ابتدایی</option>
                         <option value="other">سایر</option>
                     </select>
                 </div>
@@ -968,7 +965,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="editClass">کلاس / پایه (فقط برای ابتدایی):</label>
+                    <label class="form-label" for="editClass">کلاس / پایه:</label>
                     <input type="text" id="editClass" class="form-input">
                 </div>
 
@@ -1090,9 +1087,9 @@
                     document.getElementById(barId).style.width = `${pct}%`;
                 };
 
-                setBar('elementary', 'cntElementary', 'barElementary');
-                setBar('middle', 'cntMiddle', 'barMiddle');
-                setBar('high', 'cntHigh', 'barHigh');
+                setBar('primary_first', 'cntElementary', 'barElementary');
+                setBar('primary_second', 'cntMiddle', 'barMiddle');
+                setBar('unassigned', 'cntHigh', 'barHigh');
                 setBar('other', 'cntOther', 'barOther');
                 setBar('anonymous', 'cntAnon', 'barAnon');
 
@@ -1154,7 +1151,7 @@
                 data.players.forEach((p, idx) => {
                     const tr = document.createElement('tr');
                     const badgeClass = `badge-cat cat-${escapeHtml(p.category)}`;
-                    const typeLabel = p.is_anonymous ? '<span class="badge-cat cat-anonymous">ناشناس</span>' : '<span class="badge-cat cat-elementary">عضو</span>';
+                    const typeLabel = p.is_anonymous ? '<span class="badge-cat cat-anonymous">ناشناس</span>' : '<span class="badge-cat cat-primary_first">عضو</span>';
 
                     tr.innerHTML = `
                         <td>${toFaDigits((playersPage - 1) * 100 + idx + 1)}</td>

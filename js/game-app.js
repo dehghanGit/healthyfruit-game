@@ -2417,12 +2417,12 @@ document.addEventListener('DOMContentLoaded', () => {
             regFullName.value = user.name || '';
             regSchool.value = user.school || '';
             regClass.value = user.grade_class || '';
-            selectCategory(user.category || 'elementary');
+            selectCategory(['primary_first', 'primary_second', 'other'].includes(user.category) ? user.category : '');
         } else {
             regFullName.value = '';
             regSchool.value = '';
             regClass.value = '';
-            selectCategory('elementary');
+            selectCategory('primary_first');
         }
 
         registerDialog.showModal();
@@ -2440,23 +2440,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // قوانین فیلدها طبق درخواست کاربر:
-        // نام مدرسه: اگر ابتدایی یا متوسطه (۱ و ۲) بود
-        // کلاس: فقط برای ابتدایی
-        // سایر: بدون مدرسه و کلاس
-        if (categoryKey === 'elementary') {
-            if (groupSchool) groupSchool.hidden = false;
-            if (groupClass) groupClass.hidden = false;
-        } else if (categoryKey === 'middle' || categoryKey === 'high') {
-            if (groupSchool) groupSchool.hidden = false;
-            if (groupClass) groupClass.hidden = true;
-        } else {
-            // سایر
-            if (groupSchool) groupSchool.hidden = true;
-            if (groupClass) groupClass.hidden = true;
-        }
-        if (regSchool) regSchool.disabled = categoryKey === 'other';
-        if (regClass) regClass.disabled = categoryKey !== 'elementary';
+        const needsSchool = categoryKey === 'primary_first' || categoryKey === 'primary_second';
+        if (groupSchool) groupSchool.hidden = !needsSchool;
+        if (groupClass) groupClass.hidden = !needsSchool;
+        if (regSchool) regSchool.disabled = !needsSchool;
+        if (regClass) regClass.disabled = !needsSchool;
     }
 
     // رویداد دکمه‌های مقطع تحصیلی در فرم
@@ -2472,9 +2460,14 @@ document.addEventListener('DOMContentLoaded', () => {
     async function submitRegistrationForm() {
         sounds.playClick();
         const name = (regFullName.value || '').trim();
-        const category = regCategory.value || 'elementary';
+        const category = regCategory.value;
+        if (!['primary_first', 'primary_second', 'other'].includes(category)) {
+            registerError.textContent = 'لطفاً دوره تحصیلی خود را انتخاب کنید.';
+            registerError.hidden = false;
+            return;
+        }
         const school = category === 'other' ? '' : (regSchool ? regSchool.value : '').trim();
-        const gradeClass = category === 'elementary' ? (regClass ? regClass.value : '').trim() : '';
+        const gradeClass = category !== 'other' ? (regClass ? regClass.value : '').trim() : '';
 
         if (!name) {
             if (registerError) {
@@ -2485,7 +2478,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if ((category === 'elementary' || category === 'middle' || category === 'high') && !school) {
+        if ((category === 'primary_first' || category === 'primary_second') && !school) {
             if (registerError) {
                 registerError.textContent = 'لطفاً نام مدرسه را وارد کنید.';
                 registerError.hidden = false;
@@ -2494,7 +2487,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (category === 'elementary' && !gradeClass) {
+        if (category !== 'other' && !gradeClass) {
             if (registerError) {
                 registerError.textContent = 'لطفاً کلاس / پایه تحصیلی خود را وارد کنید.';
                 registerError.hidden = false;
@@ -2594,7 +2587,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 regFullName.value = '';
                 if (regSchool) regSchool.value = '';
                 if (regClass) regClass.value = '';
-                selectCategory('elementary');
+                selectCategory('primary_first');
                 exitConfirmDialog.close();
                 showToast('خروج انجام شد', 'از این به بعد به عنوان بازیکن جدید ثبت می‌شوید.');
             } else {
@@ -2617,7 +2610,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // بارگذاری و نمایش لیدربرد
     async function loadLeaderboard() {
         const user = api.currentUser;
-        const category = user && !user.is_anonymous ? user.category : null;
+        const category = user && !user.is_anonymous && !user.requires_group_selection ? user.category : null;
         if (leaderboardCategoryLabel) leaderboardCategoryLabel.textContent = category ? `رتبه‌بندی ${user.category_fa}` : '';
 
         if (leaderboardLoading) leaderboardLoading.hidden = false;
@@ -2627,7 +2620,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!category) {
             if (leaderboardLoading) leaderboardLoading.hidden = true;
-            renderUserRankBanner(user ? { is_anonymous: true } : null);
+            renderUserRankBanner(user && !user.requires_group_selection ? { is_anonymous: true } : null);
             if (leaderboardEmpty) {
                 leaderboardEmpty.textContent = 'برای مشاهده رتبه‌بندی، مشخصات و مقطع خود را ثبت کنید.';
                 leaderboardEmpty.hidden = false;
@@ -2814,7 +2807,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         checkCanStart: () => {
             // آیا بازیکن کوکی فعال دارد یا قبلاً فرم را پر کرده؟
-            return Boolean(api.currentUser);
+            return Boolean(api.currentUser && !api.currentUser.requires_group_selection);
         },
         requestRegistration: (onSuccess, onCancel) => {
             openRegisterModal(onSuccess, onCancel);
@@ -2930,6 +2923,7 @@ document.addEventListener('DOMContentLoaded', () => {
     api.fetchCurrentUser().then(user => {
         if (user) {
             updateProfileBadge(user);
+            if (user.requires_group_selection) openRegisterModal();
         }
     }).catch(() => {});
 

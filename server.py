@@ -45,12 +45,12 @@ COOKIE_MAX_AGE = 30 * 24 * 3600
 
 # Category labels in Persian
 CATEGORY_MAP = {
-    "elementary": "ابتدایی",
-    "middle": "متوسطه اول",
-    "high": "متوسطه دوم",
+    "primary_first": "دوره اول ابتدایی",
+    "primary_second": "دوره دوم ابتدایی",
     "other": "سایر",
     "anonymous": "ناشناس"
 }
+PLAYER_CATEGORIES = {"primary_first", "primary_second", "other"}
 
 class ConnectionPool:
     """Small fixed pool: a connection is exclusively borrowed by one request."""
@@ -216,7 +216,7 @@ class APIController:
 
     def calculate_ranks(self, player_id, category, best_score, last_active):
         """Expose only the player's own category rank."""
-        if not player_id or best_score <= 0 or category == "anonymous":
+        if not player_id or best_score <= 0 or category not in PLAYER_CATEGORIES:
             return {"rank_category": None, "rank_overall": None, "total_category": 0, "total_overall": 0}
 
         with get_db() as conn:
@@ -350,7 +350,8 @@ class APIController:
             "id": player["id"],
             "name": player["name"],
             "category": player["category"],
-            "category_fa": CATEGORY_MAP.get(player["category"], player["category"]),
+            "category_fa": CATEGORY_MAP.get(player["category"], "انتخاب دوره تحصیلی"),
+            "requires_group_selection": not player["is_anonymous"] and player["category"] not in PLAYER_CATEGORIES,
             "school": player["school"],
             "grade_class": player["grade_class"],
             "best_score": player["best_score"],
@@ -365,7 +366,7 @@ class APIController:
     def handle_register(self):
         body = self.read_json_body()
         name = text_field(body, "name", "", 120)
-        category = text_field(body, "category", "elementary", 24)
+        category = text_field(body, "category", "", 24)
         school = text_field(body, "school", "", 160)
         grade_class = text_field(body, "grade_class", "", 60)
         if not isinstance(body.get("is_anonymous", False), bool):
@@ -373,8 +374,8 @@ class APIController:
         is_anonymous = int(body.get("is_anonymous", False))
 
         # Validate category
-        valid_cats = ["elementary", "middle", "high", "other", "anonymous"]
-        if category not in valid_cats or (category == "anonymous" and not is_anonymous):
+        valid_cats = PLAYER_CATEGORIES | {"anonymous", ""} if is_anonymous else PLAYER_CATEGORIES
+        if category not in valid_cats:
             raise BadRequest("Invalid category")
 
         if is_anonymous:
@@ -386,11 +387,11 @@ class APIController:
         else:
             if not name:
                 return self.send_json({"success": False, "error": "لطفاً نام و نام خانوادگی را وارد کنید."}, 400)
-            if category in ["elementary", "middle", "high"] and not school:
+            if category in {"primary_first", "primary_second"} and not school:
                 return self.send_json({"success": False, "error": "لطفاً نام مدرسه را وارد کنید."}, 400)
-            if category == "elementary" and not grade_class:
+            if category in {"primary_first", "primary_second"} and not grade_class:
                 return self.send_json({"success": False, "error": "لطفاً کلاس / پایه تحصیلی را وارد کنید."}, 400)
-            if category != "elementary":
+            if category == "other":
                 grade_class = ""
             if category == "other":
                 school = ""
@@ -435,6 +436,7 @@ class APIController:
             "name": name,
             "category": category,
             "category_fa": CATEGORY_MAP.get(category, category),
+            "requires_group_selection": False,
             "school": school,
             "grade_class": grade_class,
             "best_score": best_score,
@@ -515,7 +517,7 @@ class APIController:
     def handle_get_leaderboard(self, query):
         token = self.parse_cookies().get("player_token")
         player = self.get_player_by_token(token)
-        if not player or player["is_anonymous"]:
+        if not player or player["is_anonymous"] or player["category"] not in PLAYER_CATEGORIES:
             return self.send_json({"success": False, "error": "Register your grade group to view its leaderboard"}, 401)
 
         category = player["category"]
@@ -624,9 +626,11 @@ class APIController:
 
             # Stage counts
             category_counts = {}
-            for cat_key in ["elementary", "middle", "high", "other", "anonymous"]:
+            for cat_key in ["primary_first", "primary_second", "other", "anonymous"]:
                 cursor.execute("SELECT COUNT(*) FROM players WHERE category = ?", (cat_key,))
                 category_counts[cat_key] = cursor.fetchone()[0]
+            cursor.execute("SELECT COUNT(*) FROM players WHERE category NOT IN ('primary_first', 'primary_second', 'other', 'anonymous')")
+            category_counts["unassigned"] = cursor.fetchone()[0]
 
             # Top 5 schools by player count
             cursor.execute("""
@@ -705,7 +709,7 @@ class APIController:
                     "id": r["id"],
                     "name": r["name"],
                     "category": r["category"],
-                    "category_fa": CATEGORY_MAP.get(r["category"], r["category"]),
+                    "category_fa": CATEGORY_MAP.get(r["category"], "نیاز به انتخاب دوره"),
                     "school": r["school"],
                     "grade_class": r["grade_class"],
                     "best_score": r["best_score"],
@@ -808,7 +812,7 @@ class APIController:
                 buffer.seek(0)
                 buffer.truncate()
                 for row in rows:
-                    values = [row["id"], row["name"], CATEGORY_MAP.get(row["category"], row["category"]), row["school"], row["grade_class"], row["best_score"], row["games_count"], "بله" if row["is_anonymous"] else "خیر", row["created_at"], row["last_active"]]
+                    values = [row["id"], row["name"], CATEGORY_MAP.get(row["category"], "نیاز به انتخاب دوره"), row["school"], row["grade_class"], row["best_score"], row["games_count"], "بله" if row["is_anonymous"] else "خیر", row["created_at"], row["last_active"]]
                     writer.writerow([csv_safe(value) for value in values])
                 last_id = rows[-1]["id"]
                 yield buffer.getvalue().encode("utf-8")
