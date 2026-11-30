@@ -288,6 +288,11 @@ html, body {
     pointer-events: none;
 }
 
+#startScreen.hidden .start-actions,
+#startScreen.hidden .player-profile-badge {
+    pointer-events: none;
+}
+
 .start-header {
     text-align: center;
     max-width: 650px;
@@ -573,6 +578,25 @@ dialog[open] {
 
 .btn-secondary:hover {
     background: rgba(255, 255, 255, 0.2);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff5252, #d32f2f);
+    color: #ffffff;
+    border: 1px solid rgba(255, 138, 128, 0.45);
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px 24px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 20px rgba(211, 47, 47, 0.35);
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 26px rgba(255, 82, 82, 0.55);
 }
 
 /* دیالوگ راهنمای بازی (Guide Modal) */
@@ -1000,6 +1024,7 @@ dialog[open] {
     backdrop-filter: blur(8px);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     text-align: right;
+    pointer-events: auto;
     animation: modalPop 0.3s ease;
 }
 
@@ -1049,7 +1074,15 @@ dialog[open] {
     text-overflow: ellipsis;
 }
 
-.btn-profile-edit {
+.profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-profile-edit,
+.btn-profile-exit {
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 10px;
@@ -1068,6 +1101,12 @@ dialog[open] {
 .btn-profile-edit:hover {
     background: var(--color-gold);
     color: #120b07;
+    transform: scale(1.08);
+}
+
+.btn-profile-exit:hover {
+    background: rgba(255, 82, 82, 0.85);
+    border-color: rgba(255, 138, 128, 0.7);
     transform: scale(1.08);
 }
 
@@ -1608,5 +1647,6 @@ dialog[open] {
 .death-result #deathReasons { gap: 8px; }
 .death-result #deathReasons li { background: #1b306f; border: 1px solid #6b80b7; border-radius: 13px; padding: 10px 38px 10px 12px; }
 .death-result #deathReasons li::before { color: #ffb7a7; top: 12px; }
-.death-result #deathReasons strong { color: #ffe391; font-size: 13px; }
+.death-result #deathReasons strong { color: #ffe391; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.death-reason-food-icon { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; vertical-align: middle; }
 .death-result #deathReasons p { display: block; margin: 3px 0 0; color: #d3dcfa; font-size: 12px; }

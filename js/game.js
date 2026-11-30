@@ -395,7 +395,7 @@ export class GameEngine {
         const seen = this.riskCounts.get(food.data.id) || 0;
         const risk = risks[seen % risks.length];
         this.riskCounts.set(food.data.id, seen + 1);
-        this.lossHistory.push({ food: food.data.nameFa, ...risk });
+        this.lossHistory.push({ food: food.data.nameFa, foodImage: food.data.image, ...risk });
         this.score -= 2;
         this.hearts = Math.max(0, this.hearts - 1);
         this.resetCombo();

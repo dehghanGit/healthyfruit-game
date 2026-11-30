@@ -306,6 +306,9 @@ class APIController:
         if path == "/api/register":
             return self.handle_register()
 
+        if path == "/api/logout":
+            return self.handle_logout()
+
         if path == "/api/score":
             return self.handle_submit_score()
 
@@ -443,6 +446,10 @@ class APIController:
         }
 
         return self.send_json({"success": True, "player": player_data}, set_cookie=cookie_str)
+
+    def handle_logout(self):
+        cookie_str = cookie_value("player_token", "", 0)
+        return self.send_json({"success": True}, set_cookie=cookie_str)
 
     def handle_submit_score(self):
         body = self.read_json_body()

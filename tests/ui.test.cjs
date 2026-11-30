@@ -100,6 +100,9 @@ advanceTime(1);
 assert.equal(el('deathDialog').open, true);
 assert.equal(el('gameOverDialog').open, false);
 assert.equal(el('deathReasons').children.length, 5);
+const firstReasonTitle = el('deathReasons').children[0].children[0];
+assert.equal(firstReasonTitle.children[1].className, 'death-reason-food-icon');
+assert.equal(firstReasonTitle.children[1].src, data.image);
 el('btnContinueResults').fire('click');
 assert.equal(el('deathDialog').open, false);
 assert.equal(el('gameOverDialog').open, true);
@@ -160,5 +163,33 @@ console.log('Passed: settings, warning heading, instant freeze, exact 2-second d
     await el('btnLeaderboardStart').fire('click');
     assert.equal(requests, 1);
     assert.match(el('leaderboardCategoryLabel').textContent, /سایر/);
+
+    // Edit button & profile badge pointer-events
+    assert.match(css, /\.player-profile-badge\s*\{[^}]*pointer-events:\s*auto;/s);
+    el('btnEditProfile').fire('click');
+    assert.equal(el('registerDialog').open, true);
+    el('registerDialog').close();
+
+    // Exit button & confirmation dialog
+    let removedKey = null;
+    env.localStorage.removeItem = key => { removedKey = key; };
+    env.game.highScore = 42;
+    el('playerProfileCard').hidden = false;
+    el('btnExitProfile').fire('click');
+    assert.equal(el('exitConfirmDialog').open, true);
+    el('btnCancelExit').fire('click');
+    assert.equal(el('exitConfirmDialog').open, false);
+    assert.equal(el('playerProfileCard').hidden, false);
+    assert.equal(env.classes.api.currentUser.category, 'other');
+
+    el('btnExitProfile').fire('click');
+    assert.equal(el('exitConfirmDialog').open, true);
+    await el('btnConfirmExit').fire('click');
+    assert.equal(el('exitConfirmDialog').open, false);
+    assert.equal(el('playerProfileCard').hidden, true);
+    assert.equal(env.classes.api.currentUser, null);
+    assert.equal(env.game.highScore, 0);
+    assert.equal(el('startHighScoreVal').textContent, '۰');
+    assert.equal(removedKey, 'health_battle_lifespan_record_v2');
     console.log('Passed: Other hides and omits school/grade, group switching restores fields, and leaderboard access requires registration.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

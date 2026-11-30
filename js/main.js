@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const guideDialog = document.getElementById('guideDialog');
     const registerDialog = document.getElementById('registerDialog');
     const leaderboardDialog = document.getElementById('leaderboardDialog');
+    const exitConfirmDialog = document.getElementById('exitConfirmDialog');
 
     // دکمه‌های اصلی و نوار شروع
     const btnPause = document.getElementById('btnPause');
@@ -48,6 +49,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const playerDisplayName = document.getElementById('playerDisplayName');
     const playerMeta = document.getElementById('playerMeta');
     const btnEditProfile = document.getElementById('btnEditProfile');
+    const btnExitProfile = document.getElementById('btnExitProfile');
+    const btnCancelExit = document.getElementById('btnCancelExit');
+    const btnConfirmExit = document.getElementById('btnConfirmExit');
 
     // المان‌های فرم ثبت‌نام
     const regFullName = document.getElementById('regFullName');
@@ -176,6 +180,9 @@ document.addEventListener('DOMContentLoaded', () => {
             regClass.value = user.grade_class || '';
             selectCategory(user.category || 'elementary');
         } else {
+            regFullName.value = '';
+            regSchool.value = '';
+            regClass.value = '';
             selectCategory('elementary');
         }
 
@@ -315,6 +322,46 @@ document.addEventListener('DOMContentLoaded', () => {
         btnEditProfile.addEventListener('click', () => {
             sounds.playClick();
             openRegisterModal();
+        });
+    }
+
+    if (btnExitProfile && exitConfirmDialog) {
+        btnExitProfile.addEventListener('click', () => {
+            sounds.playClick();
+            exitConfirmDialog.showModal();
+        });
+    }
+
+    if (btnCancelExit && exitConfirmDialog) {
+        btnCancelExit.addEventListener('click', () => {
+            sounds.playClick();
+            exitConfirmDialog.close();
+        });
+    }
+
+    if (btnConfirmExit && exitConfirmDialog) {
+        btnConfirmExit.addEventListener('click', async () => {
+            sounds.playClick();
+            btnConfirmExit.disabled = true;
+            const result = await api.logout();
+            btnConfirmExit.disabled = false;
+
+            if (result && result.success) {
+                try { localStorage.removeItem('health_battle_lifespan_record_v2'); } catch (e) {}
+                game.highScore = 0;
+                game.recordAtStart = 0;
+                uiHooks.updateHighScore(0);
+                updateProfileBadge(null);
+                regFullName.value = '';
+                if (regSchool) regSchool.value = '';
+                if (regClass) regClass.value = '';
+                selectCategory('elementary');
+                exitConfirmDialog.close();
+                showToast('خروج انجام شد', 'از این به بعد به عنوان بازیکن جدید ثبت می‌شوید.');
+            } else {
+                exitConfirmDialog.close();
+                showToast('خطا در خروج', (result && result.error) || 'خطا در برقراری ارتباط با سرور', true);
+            }
         });
     }
 
@@ -565,6 +612,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const li = document.createElement('li');
                 const title = document.createElement('strong');
                 title.textContent = loss.title;
+                if (loss.foodImage) {
+                    const icon = document.createElement('img');
+                    icon.className = 'death-reason-food-icon';
+                    icon.src = loss.foodImage;
+                    icon.alt = '';
+                    icon.setAttribute('aria-hidden', 'true');
+                    title.append(' ', icon);
+                }
                 const desc = document.createElement('p');
                 desc.textContent = `${loss.food} · −۲ سال`;
                 li.title = loss.description;
@@ -755,7 +810,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // بستن دیالوگ‌ها با کلیک روی پس‌زمینه (Light dismiss fallback)
-    [pauseDialog, gameOverDialog, guideDialog, registerDialog, leaderboardDialog].forEach(dialog => {
+    [pauseDialog, gameOverDialog, guideDialog, registerDialog, leaderboardDialog, exitConfirmDialog].forEach(dialog => {
         if (!dialog) return;
         dialog.addEventListener('click', (e) => {
             const rect = dialog.getBoundingClientRect();

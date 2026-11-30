@@ -55,15 +55,17 @@
                 <strong id="playerDisplayName" class="player-name">بازیکن سلامت</strong>
                 <span id="playerMeta" class="player-school-tag">دبستان پیام دانش</span>
             </div>
-            <button id="btnEditProfile" class="btn-profile-edit" type="button" aria-label="ویرایش مشخصات" title="ویرایش مشخصات">✏️</button>
+            <div class="profile-actions">
+                <button id="btnEditProfile" class="btn-profile-edit" type="button" aria-label="ویرایش مشخصات" title="ویرایش مشخصات">✏️</button>
+                <button id="btnExitProfile" class="btn-profile-exit" type="button" aria-label="خروج از حساب" title="خروج از حساب و ورود به عنوان بازیکن جدید">🚪</button>
+            </div>
         </div>
 
         <section class="start-rules-card" aria-label="قوانین بازی">
             <span class="rules-icon" aria-hidden="true">❤️‍🔥</span>
             <p class="rules-text">
-                شروع با <strong>۱۰ سال و ۵ قلب</strong>؛ هر غذای سالم <strong>+۱ سال</strong>، هر غذای ناسالم <strong>−۲ سال و یک قلب</strong>.<br>
-                کمبو فقط در یک حرکت پیوسته است؛ فاصله هر دو برش سالم باید کمتر از <strong>۴۰۰ میلی‌ثانیه</strong> باشد: برش سوم <strong>+۱ سال جایزه</strong>، چهارم <strong>+۲</strong>، پنجم <strong>+۳</strong> و به همین ترتیب. رها کردن لمس یا ماوس، مکث و غذای ناسالم کمبو را قطع می‌کند.
-                <br>هر <strong>۱۰ ثانیه</strong> یک موج ویژه: موج استاد با حداقل <strong>۳ غذای سالم</strong>؛ در ثانیه‌های ۲۰، ۴۰ و… موج ترکیبی با حداقل <strong>۲ سالم و ۱ ناسالم</strong>. موج‌ها به‌تدریج سخت‌تر می‌شوند.
+                شروع با <strong>۱۰ سال و ۵ قلب</strong>؛ هر غذای سالم <strong>+۱ سال</strong> و هر غذای ناسالم <strong>−۲ سال و یک قلب</strong>.<br>
+                با برش پیوستهٔ ۳ یا چند غذای سالم در یک حرکت، <strong>امتیاز کمبو</strong> می‌گیری!
             </p>
         </section>
 
@@ -267,6 +269,19 @@
 
             <div class="modal-actions">
                 <button id="btnCloseGuide" class="btn-secondary" type="button">بستن راهنما</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- دیالوگ تایید خروج و پاک کردن کوکی بازیکن -->
+    <dialog id="exitConfirmDialog" aria-labelledby="exitConfirmTitle">
+        <div class="modal-content exit-confirm-modal">
+            <span class="dialog-eyebrow">تغییر بازیکن</span>
+            <h2 id="exitConfirmTitle" class="modal-title">خروج از حساب فعلی؟</h2>
+            <p class="modal-text">با خروج از حساب، کوکی فعلی پاک می‌شود و امتیازهای قبلی شما در جدول باقی می‌ماند؛ نفر بعدی به عنوان بازیکن جدید ثبت خواهد شد.</p>
+            <div class="modal-actions">
+                <button id="btnCancelExit" class="btn-secondary" type="button" autofocus>انصراف</button>
+                <button id="btnConfirmExit" class="btn-danger" type="button">بله، خروج</button>
             </div>
         </div>
     </dialog>

@@ -199,5 +199,43 @@ class HealthBattleBackendTest(unittest.TestCase):
         self.assertIn("علی رضایی", csv_data)
         self.assertIn("سارا محمدی", csv_data)
 
+    def test_06_player_logout_invalidates_cookie_and_counts_as_new_user(self):
+        client = http.cookiejar.CookieJar()
+        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(client))
+
+        # Register first player
+        status, reg1, _ = self.make_request("/api/register", method="POST", data={
+            "name": "بازیکن اول",
+            "category": "other",
+            "is_anonymous": False
+        }, opener=opener)
+        self.assertEqual(status, 200)
+        first_id = reg1["player"]["id"]
+        first_token = next(c.value for c in client if c.name == "player_token")
+
+        # Logout invalidates cookie
+        status, logout_res, _ = self.make_request("/api/logout", method="POST", data={}, opener=opener)
+        self.assertEqual(status, 200)
+        self.assertTrue(logout_res.get("success"))
+        self.assertFalse(any(c.name == "player_token" for c in client))
+
+        # /api/me now sees no active player
+        status, me_res, _ = self.make_request("/api/me", opener=opener)
+        self.assertEqual(status, 200)
+        self.assertFalse(me_res.get("success"))
+        self.assertIsNone(me_res.get("player"))
+
+        # Next registration creates a brand new player record
+        status, reg2, _ = self.make_request("/api/register", method="POST", data={
+            "name": "بازیکن دوم",
+            "category": "other",
+            "is_anonymous": False
+        }, opener=opener)
+        self.assertEqual(status, 200)
+        second_id = reg2["player"]["id"]
+        second_token = next(c.value for c in client if c.name == "player_token")
+        self.assertNotEqual(first_id, second_id)
+        self.assertNotEqual(first_token, second_token)
+
 if __name__ == "__main__":
     unittest.main()

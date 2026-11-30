@@ -68,6 +68,29 @@ export const api = {
         return null;
     },
 
+    // خروج از حساب و پاک کردن کوکی کاربر فعلی
+    async logout() {
+        if (typeof fetch === 'undefined') {
+            this.currentUser = null;
+            return { success: true };
+        }
+        try {
+            const res = await fetch('/api/logout', {
+                method: 'POST',
+                credentials: 'include'
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok && data && data.success) {
+                this.currentUser = null;
+                return { success: true };
+            }
+            return { success: false, error: (data && data.error) || 'خطا در خروج از حساب' };
+        } catch (e) {
+            console.warn('API logout error:', e);
+            return { success: false, error: 'خطا در برقراری ارتباط با سرور' };
+        }
+    },
+
     // دریافت داده‌های لیدربرد بر اساس مقطع
     async fetchLeaderboard() {
         if (typeof fetch === 'undefined') return null;
